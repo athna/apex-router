@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>APEX Router — Smooth, simple routing. One AI per task, always free.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b14; --bg2:#0b1220; --panel:#0e1729; --panel2:#111d33;
+    --ink:#e8eef8; --muted:#93a4bf; --faint:#64769a;
+    --line:#1d2c47; --line2:#2a3e61;
+    --cyan:#38d6f5; --blue:#4f8cff; --amber:#ffb224; --green:#3ddc97; --red:#ff6b6b; --violet:#a78bfa;
+    --accent-ink:#04121c;
+    --shadow:0 10px 30px rgba(0,0,0,.32);
+    --grid:rgba(79,140,255,.04);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#eef2f9; --bg2:#e3eaf6; --panel:#ffffff; --panel2:#f4f7fd;
+      --ink:#0c1830; --muted:#43577a; --faint:#7186a8;
+      --line:#cfdbEE; --line2:#b3c4e2;
+      --cyan:#0284c7; --blue:#2563eb; --amber:#b45309; --green:#059669; --red:#dc2626; --violet:#7c3aed;
+      --accent-ink:#ffffff;
+      --shadow:0 14px 36px rgba(30,58,110,.14);
+      --grid:rgba(37,99,235,.08);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:44px 44px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:"Archivo",sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  button{font:inherit;cursor:pointer}
+  button,input,textarea{ min-height:2.25rem; }
+  a{color:var(--cyan)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 34px;position:relative}
+  .route-svg{width:100%;height:auto;display:block;margin:6px 0 2px}
+  .hero h1{font-size:clamp(2.5rem,7.5vw,4.6rem);font-weight:800}
+  .hero h1 .apex{background:linear-gradient(92deg,var(--cyan),var(--blue) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:clamp(1.08rem,2.6vw,1.4rem);color:var(--muted);max-width:44rem;margin:16px 0 0}
+  .tagline strong{color:var(--ink);font-weight:600}
+  .rule{font-family:"IBM Plex Mono",monospace;font-size:.86rem;color:var(--cyan);border:1px solid var(--line2);background:var(--panel);display:inline-block;padding:8px 14px;border-radius:999px;margin-top:22px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .stat b{font-family:"Archivo",sans-serif;font-size:1.9rem;font-weight:800;display:block;line-height:1}
+  .stat span{color:var(--muted);font-size:.86rem;display:block;margin-top:6px}
+  .stat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:2px}
+  .snapshot{color:var(--faint);font-size:.82rem;margin-top:12px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- sections ---------- */
+  section{padding:44px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:700}
+  .sec-head .no{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-size:.95rem}
+  .sec-sub{color:var(--muted);max-width:46rem;margin:0 0 22px}
+
+  /* ---------- playground ---------- */
+  .console{background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .console-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .console-bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .console-bar i:nth-child(1){background:var(--red)} .console-bar i:nth-child(2){background:var(--amber)} .console-bar i:nth-child(3){background:var(--green)}
+  .console-bar span{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--muted);margin-left:8px}
+  .console-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pane{padding:22px}
+  .pane + .pane{border-left:1px solid var(--line)}
+  .pane label{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:10px}
+  textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg2);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:14px;font:inherit;font-size:1rem}
+  textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{background:var(--panel2);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:.88rem;min-height:36px}
+  .chip:hover{color:var(--ink);border-color:var(--cyan)}
+  .strat-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .strat{background:var(--panel2);border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:9px 15px;font-family:"IBM Plex Mono",monospace;font-size:.9rem;min-height:40px}
+  .strat[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--accent-ink);font-weight:600}
+  .verdict{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .pill{font-family:"IBM Plex Mono",monospace;font-size:.86rem;border:1px solid var(--line2);border-radius:999px;padding:7px 13px;color:var(--muted);background:var(--panel2)}
+  .pill b{color:var(--ink);font-weight:600}
+  .pill.task b{color:var(--amber)}
+  .pill.winner{border-color:var(--green)}
+  .pill.winner b{color:var(--green)}
+  .rank{display:flex;flex-direction:column;gap:10px}
+  .rank-row{display:grid;grid-template-columns:104px 1fr 58px;align-items:center;gap:12px;font-family:"IBM Plex Mono",monospace;font-size:.9rem}
+  .rank-row .name{color:var(--muted);white-space:nowrap}
+  .rank-row.first .name{color:var(--ink);font-weight:600}
+  .bar{height:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .45s ease}
+  .rank-row.first .bar i{background:linear-gradient(90deg,var(--green),var(--cyan))}
+  .rank-row .score{text-align:right;color:var(--muted)}
+  .rank-row.first .score{color:var(--green);font-weight:600}
+  .explain{margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;min-height:64px}
+  .explain .ok{color:var(--green)} .explain .warn{color:var(--amber)} .explain .bad{color:var(--red)}
+  .note{color:var(--faint);font-size:.86rem;margin-top:12px}
+
+  /* ---------- pipeline ---------- */
+  .pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:6px}
+  .step{position:relative;padding:18px 14px 16px;background:var(--panel);border:1px solid var(--line)}
+  .step:first-child{border-radius:14px 0 0 14px} .step:last-child{border-radius:0 14px 14px 0}
+  .step + .step{border-left:none}
+  .step::after{content:"›";position:absolute;right:-9px;top:22px;z-index:2;color:var(--cyan);font-size:1.25rem;font-weight:700;background:transparent}
+  .step:last-child::after{content:""}
+  .step .n{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-size:.8rem}
+  .step h3{font-size:1rem;margin:6px 0 6px}
+  .step p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
+
+  /* ---------- fleet ---------- */
+  .fleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .prov{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .prov.top{border-color:var(--green)}
+  .prov-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .prov h3{font-size:1.2rem}
+  .prov .calls{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--faint);white-space:nowrap}
+  .prov .calls b{color:var(--green);font-size:1rem}
+  .qbar{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--faint)}
+  .qbar .bar{flex:1;height:8px}
+  .prov dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:.9rem}
+  .prov dt{color:var(--faint)} .prov dd{margin:0;color:var(--muted);text-align:right;font-family:"IBM Plex Mono",monospace;font-size:.86rem}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tags span{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--cyan);border:1px solid var(--line2);border-radius:999px;padding:4px 10px}
+  .untried{color:var(--amber);font-size:.84rem;margin-top:12px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- strategies ---------- */
+  .strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px}
+  .strat-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--ink);box-shadow:var(--shadow);min-height:44px;width:100%}
+  .strat-card:hover{border-color:var(--cyan)}
+  .strat-card h3{font-family:"IBM Plex Mono",monospace;font-size:1.05rem;color:var(--cyan)}
+  .strat-card p{color:var(--muted);font-size:.9rem;margin:8px 0 14px;min-height:2.7em}
+  .wrow{display:grid;grid-template-columns:76px 1fr 34px;gap:8px;align-items:center;font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--faint);margin-top:5px}
+  .wrow .bar{height:7px}
+  .wrow .v{text-align:right;color:var(--muted)}
+  .strat-card .try{display:block;margin-top:14px;font-size:.84rem;color:var(--cyan);font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- guardrails ---------- */
+  .guards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .guard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .guard .glyph{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:1.05rem}
+  .guard h3{font-size:1.05rem;margin:8px 0 6px}
+  .guard p{margin:0;color:var(--muted);font-size:.92rem}
+  .guard code{font-family:"IBM Plex Mono",monospace;font-size:.84em;color:var(--cyan);background:var(--panel2);padding:1px 6px;border-radius:5px}
+
+  /* ---------- commands ---------- */
+  .term{background:#05080f;border:1px solid var(--line2);border-radius:16px;padding:8px 0;overflow:hidden}
+  @media (prefers-color-scheme: light){ .term{background:#0b1424} }
+  .cmd{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid rgba(120,150,200,.14)}
+  .cmd:last-child{border-bottom:none}
+  .cmd code{font-family:"IBM Plex Mono",monospace;font-size:.88rem;color:#c9e7ff;flex:1;white-space:normal;word-break:break-word;overflow-wrap:anywhere;padding:6px 0;line-height:1.6}
+  .cmd code .c{color:#5f7ba6} .cmd code .s{color:#ffd479}
+  .copy{background:transparent;border:1px solid #2a3e61;color:#93a4bf;border-radius:8px;padding:8px 13px;font-family:"IBM Plex Mono",monospace;font-size:.8rem;min-height:38px;white-space:nowrap}
+  .copy:hover{color:#fff;border-color:#38d6f5}
+
+  footer{padding:52px 0 44px;margin-top:36px;border-top:1px solid var(--line);color:var(--muted)}
+  footer .big{font-family:"Archivo",sans-serif;font-size:1.35rem;font-weight:700;color:var(--ink)}
+  footer p{margin:8px 0 0;max-width:42rem}
+
+  @media (max-width:900px){
+    .pipe{grid-template-columns:1fr 1fr}
+    .step{border-radius:0!important;border:1px solid var(--line);margin:-.5px}
+    .step::after{content:""}
+    .console-body{grid-template-columns:1fr}
+    .pane + .pane{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media (max-width:560px){
+    .stats{grid-template-columns:1fr 1fr}
+    .pipe{grid-template-columns:1fr}
+    .rank-row{grid-template-columns:102px 1fr 52px;font-size:.82rem;gap:9px}
+    .hero{padding-top:36px}
+    .pane{padding:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <svg class="route-svg" viewBox="0 0 1080 120" role="img" aria-label="One prompt routing to the single best provider out of seven">
+      <defs>
+        <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#38d6f5"/><stop offset=".6" stop-color="#4f8cff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+      </defs>
+      <g fill="none" stroke-width="2">
+        <path d="M90 60 C 380 60, 620 14, 960 14" stroke="#2a3e61" stroke-dasharray="3 7"/>
+        <path d="M90 60 C 380 60, 620 32, 960 32" stroke="#2a3e61" stroke-dasharray="3 7"/>
+        <path d="M90 60 L 960 50" stroke="url(#lg)" stroke-width="3.5"/>
+        <path d="M90 60 C 380 60, 620 68, 960 68" stroke="#2a3e61" stroke-dasharray="3 7"/>
+        <path d="M90 60 C 380 60, 620 86, 960 86" stroke="#2a3e61" stroke-dasharray="3 7"/>
+        <path d="M90 60 C 380 60, 620 104, 960 104" stroke="#2a3e61" stroke-dasharray="3 7"/>
+      </g>
+      <circle cx="90" cy="60" r="10" fill="#38d6f5"/>
+      <circle cx="90" cy="60" r="20" fill="none" stroke="#38d6f5" stroke-opacity=".4" stroke-width="2"/>
+      <g fill="#64769a"><circle cx="960" cy="14" r="6"/><circle cx="960" cy="32" r="6"/><circle cx="960" cy="68" r="6"/><circle cx="960" cy="86" r="6"/><circle cx="960" cy="104" r="6"/></g>
+      <circle cx="960" cy="50" r="9" fill="#3ddc97"/>
+      <circle cx="960" cy="50" r="17" fill="none" stroke="#3ddc97" stroke-opacity=".45" stroke-width="2"/>
+      <text x="90" y="102" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="15" fill="#93a4bf">1 prompt</text>
+      <text x="938" y="34" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="15" fill="#3ddc97">winner</text>
+    </svg>
+    <h1><span class="apex">APEX</span> Router</h1>
+    <p class="tagline"><strong>Smooth, simple routing. One AI per task, always free.</strong><br>APEX reads your prompt, picks the best of seven free AIs, and calls exactly one. A second is touched only if the first fails.</p>
+    <span class="rule">never the same prompt to two AIs · never compare · cheapest sufficient wins</span>
+    <div class="stats">
+      <div class="stat"><b>7</b><span>free providers in the fleet</span></div>
+      <div class="stat"><b>44</b><span>successful calls routed so far</span></div>
+      <div class="stat"><b><span class="dot"></span>0</b><span>failures on record</span></div>
+      <div class="stat"><b>$0</b><span>extra cost — free tiers only</span></div>
+    </div>
+    <p class="snapshot">fleet snapshot · 29 Dec 2026 · groq 34 ok · gemini 8 ok · kilo 1 ok · z.ai 1 ok · cache 41 entries</p>
+  </header>
+
+  <!-- PLAYGROUND -->
+  <section id="playground">
+    <div class="sec-head"><span class="no">01</span><h2>Try the routing brain</h2></div>
+    <p class="sec-sub">Type a prompt and watch APEX decide. This runs the router's real classification rules and scoring formula, with the fleet's real recorded stats — it just doesn't make the call.</p>
+    <div class="console">
+      <div class="console-bar"><i></i><i></i><i></i><span>apex.py --explain</span></div>
+      <div class="console-body">
+        <div class="pane">
+          <label for="prompt">Your prompt</label>
+          <textarea id="prompt">Fix this Python bug in my function</textarea>
+          <div class="chips" id="chips"></div>
+          <label style="margin-top:22px">Strategy</label>
+          <div class="strat-row" id="stratRow"></div>
+          <p class="note">Try pasting something with an email address in it — or a fake API key starting with <span class="mono">sk-</span> — and watch the guards react.</p>
+        </div>
+        <div class="pane" aria-live="polite">
+          <label>Routing decision</label>
+          <div class="verdict" id="verdict"></div>
+          <div class="rank" id="rank"></div>
+          <div class="explain" id="explain"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section>
+    <div class="sec-head"><span class="no">02</span><h2>How a prompt travels</h2></div>
+    <p class="sec-sub">Seven gates, in order, every single time. Most prompts pass through in milliseconds — the only slow part is the one AI call at the end.</p>
+    <div class="pipe">
+      <div class="step"><span class="n">01</span><h3>Classify</h3><p>code, long, fast, reason or chat — decided by keywords, length and question count.</p></div>
+      <div class="step"><span class="n">02</span><h3>Guard</h3><p>Secrets are blocked outright. Emails and phone numbers are masked before anything leaves.</p></div>
+      <div class="step"><span class="n">03</span><h3>Cache</h3><p>Same question in the last 7 days? Instant answer, zero calls. Fresh topics always bypass.</p></div>
+      <div class="step"><span class="n">04</span><h3>Score</h3><p>Every provider scored on quality, cost, latency and reliability — weighted by strategy.</p></div>
+      <div class="step"><span class="n">05</span><h3>Call one</h3><p>The winner gets the prompt, shaped by a task template, with a task-sized timeout.</p></div>
+      <div class="step"><span class="n">06</span><h3>Verify</h3><p>The answer must pass a reliability gate. Refusals and repetition count as failure.</p></div>
+      <div class="step"><span class="n">07</span><h3>Learn</h3><p>Latency, reliability and your good/bad feedback update the scores for next time.</p></div>
+    </div>
+  </section>
+
+  <!-- FLEET -->
+  <section>
+    <div class="sec-head"><span class="no">03</span><h2>The fleet</h2></div>
+    <p class="sec-sub">Seven free providers, each with a quality rating, a context window, strengths, and a daily cap so no free tier ever gets burned. Untried providers get a small exploration bonus — APEX is curious, but not reckless.</p>
+    <div class="fleet" id="fleet"></div>
+  </section>
+
+  <!-- STRATEGIES -->
+  <section>
+    <div class="sec-head"><span class="no">04</span><h2>Five ways to choose</h2></div>
+    <p class="sec-sub">A strategy is just four weights. Pick one and it loads straight into the routing brain above.</p>
+    <div class="strats" id="strats"></div>
+  </section>
+
+  <!-- GUARDRAILS -->
+  <section>
+    <div class="sec-head"><span class="no">05</span><h2>Sharpened, not just built</h2></div>
+    <p class="sec-sub">The details that separate a router from a coin flip — each one earned from a real failure mode.</p>
+    <div class="guards">
+      <div class="guard"><span class="glyph">⛔</span><h3>Secret firewall</h3><p>API keys, GitHub tokens, AWS keys and private keys are detected and <b>never sent</b> to a free provider. The prompt stops at the gate.</p></div>
+      <div class="guard"><span class="glyph">🎭</span><h3>Mask, then restore</h3><p>Emails and phone numbers become <code>[EMAIL1]</code> before the call, then the real values are restored into the answer you read.</p></div>
+      <div class="guard"><span class="glyph">⏱</span><h3>Cooldowns with jitter</h3><p>A rate-limited provider rests — longer after each repeat failure, with ±20% randomness so recovering providers don't all get retried in lockstep.</p></div>
+      <div class="guard"><span class="glyph">✓</span><h3>Reliability gate</h3><p>“As an AI language model…” is a failure, not an answer. So is repetition, a too-short code reply, or broken JSON when JSON was asked for.</p></div>
+      <div class="guard"><span class="glyph">↻</span><h3>One retry, reworded</h3><p>Maximum two calls, ever. The second goes to the next-best provider with a recovery instruction — answer directly, complete, exact format.</p></div>
+      <div class="guard"><span class="glyph">✉</span><h3>The IOU queue</h3><p>If every provider fails, the prompt is queued as an IOU instead of vanishing — nothing you asked is silently lost.</p></div>
+      <div class="guard"><span class="glyph">★</span><h3>Learns from feedback</h3><p><code>--feedback good</code> rewards the last provider for that task type. The fleet ranking slowly bends toward what actually works for you.</p></div>
+      <div class="guard"><span class="glyph">⌁</span><h3>Self-checks built in</h3><p><code>--doctor</code> verifies every provider helper, <code>--eval</code> tests the classifier against 10 cases, <code>--stats</code> reports cache hits and p95 latency.</p></div>
+    </div>
+  </section>
+
+  <!-- COMMANDS -->
+  <section>
+    <div class="sec-head"><span class="no">06</span><h2>Drive it</h2></div>
+    <p class="sec-sub">One file, no dependencies beyond Python. Every command below is real.</p>
+    <div class="term" id="term"></div>
+  </section>
+
+  <footer>
+    <div class="big">Built by El Hady &amp; Athena.</div>
+    <p>APEX exists for one reason: the smartest answer shouldn't cost the most tokens. Classify first, call once, learn from every result — and keep sharpening.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---- APEX registry + recorded stats, snapshot 29 Dec 2026 (apex.py / stats.json) ---- */
+  var REG = {
+    groq:       {q:8, ctx:128,  lat:1, tags:["fast","code","chat","math"],        caps:["json"],                  cap:1000, ok:34, fail:0, ewma:1.056, rel:1.0, reward:0.6},
+    gemini:     {q:9, ctx:1000, lat:3, tags:["long","image","pdf","reason","research"], caps:["json","vision","long"], cap:500, ok:8, fail:0, ewma:2.346, rel:1.0, reward:0.5},
+    zai:        {q:8, ctx:128,  lat:8, tags:["code","reason","chat"],             caps:["json"],                  cap:500,  ok:1, fail:0, sec:26.22,  rel:1.0, reward:0.5},
+    kilo:       {q:9, ctx:200,  lat:6, tags:["code","reason"],                    caps:["json","code"],           cap:500,  ok:1, fail:0, sec:3.578,  rel:1.0, reward:0.5},
+    cloudflare: {q:7, ctx:128,  lat:5, tags:["chat","fast"],                      caps:[],                        cap:1000, ok:0, fail:0, reward:0.5},
+    cohere:     {q:7, ctx:128,  lat:4, tags:["embed","research","long"],          caps:["embed"],                 cap:500,  ok:0, fail:0, reward:0.5},
+    novita:     {q:8, ctx:128,  lat:5, tags:["chat","code"],                      caps:[],                        cap:500,  ok:0, fail:0, reward:0.5}
+  };
+  var NAMES = {groq:"Groq",gemini:"Gemini",zai:"Z.ai",kilo:"Kilo",cloudflare:"Cloudflare",cohere:"Cohere",novita:"Novita"};
+  var STRAT = {
+    balanced:[.4,.2,.2,.2], quality:[.7,.05,.1,.15], fast:[.2,.1,.6,.1],
+    cheap:[.2,.6,.1,.1], reliable:[.3,.1,.1,.5]
+  };
+  var STRAT_DESC = {
+    balanced:"The default. Quality leads, everything else counts.",
+    quality:"Best brain wins, speed be damned.",
+    fast:"Latency dominates. For quick, small jobs.",
+    cheap:"Cost first — on free tiers, that means headroom.",
+    reliable:"Trust the proven. Half the weight on track record."
+  };
+  var TIMEOUT = {fast:20, chat:30, code:60, reason:60, long:90};
+  var TEMPLATE = {
+    code:"Give working code first, brief explanation after.",
+    fast:"Answer short and direct.",
+    long:"Answer structured with headings.",
+    reason:"Think step by step, final answer last.",
+    chat:"(no template — plain chat)"
+  };
+
+  /* ---- exact ports of apex.py ---- */
+  function classify(p){
+    var low = p.toLowerCase(), i, words;
+    var rules = [
+      [["code","python","bug","function","debug","script"],"code"],
+      [["summarize","summary","research","compare","explain"],"long"],
+      [["translate","correct","grammar","draft","email","rewrite"],"fast"],
+      [["prove","reason","math","calculate","logic"],"reason"],
+      [["step by step","multi-step","plan ","strategy","analyze","analyse"],"reason"]
+    ];
+    for(i=0;i<rules.length;i++){
+      words = rules[i][0];
+      for(var j=0;j<words.length;j++) if(low.indexOf(words[j])!==-1) return rules[i][1];
+    }
+    if(p.length>3000 || (p.split("?").length-1)>=3) return "long";
+    if(p.length<200) return "fast";
+    return "chat";
+  }
+  function score(name, task, strat){
+    var r = REG[name], w = STRAT[strat];
+    var q = r.q/10 + (r.tags.indexOf(task)!==-1 ? 0.15 : 0);
+    var tot = r.ok + r.fail;
+    var lat = r.ewma !== undefined ? r.ewma : (tot ? r.sec/tot : r.lat);
+    var rel = r.rel !== undefined ? r.rel : (tot ? r.ok/tot : 0.9);
+    var s = w[0]*q + w[1]*1 + w[2]*(1/Math.max(lat,.1)) + w[3]*rel
+          + 0.1*(r.reward-.5) + (tot===0 ? 0.05 : 0);
+    return {s:s, lat:lat, rel:rel, q:q, tagged:r.tags.indexOf(task)!==-1};
+  }
+  function secretScan(p){
+    return /(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)/.test(p);
+  }
+  function redact(p){
+    var n = 0, found = [];
+    p = p.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, function(m){ found.push(m); return "[EMAIL"+(++n)+"]"; });
+    p = p.replace(/\+?\d[\d ]{8,}\d/g, function(m){ found.push(m); return "[PHONE"+(++n)+"]"; });
+    return {text:p, found:found};
+  }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* ---- playground ---- */
+  var promptEl = document.getElementById("prompt");
+  var verdictEl = document.getElementById("verdict");
+  var rankEl = document.getElementById("rank");
+  var explainEl = document.getElementById("explain");
+  var strat = "balanced";
+
+  var examples = [
+    "Fix this Python bug in my function",
+    "Summarize and compare these two articles for me",
+    "Translate “good morning, see you tomorrow” to French",
+    "Prove this math result step by step",
+    "Draft a short email to my landlord about the leak",
+    "Email me at el.hady@example.com about it"
+  ];
+  var chipsEl = document.getElementById("chips");
+  examples.forEach(function(ex){
+    var b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = ex;
+    b.addEventListener("click", function(){ promptEl.value = ex; render(); promptEl.focus(); });
+    chipsEl.appendChild(b);
+  });
+
+  var stratRow = document.getElementById("stratRow");
+  Object.keys(STRAT).forEach(function(name){
+    var b = document.createElement("button");
+    b.className = "strat"; b.type = "button"; b.textContent = name;
+    b.setAttribute("aria-pressed", name===strat ? "true" : "false");
+    b.dataset.strat = name;
+    b.addEventListener("click", function(){ setStrat(name); });
+    stratRow.appendChild(b);
+  });
+  function setStrat(name){
+    strat = name;
+    var btns = stratRow.querySelectorAll(".strat");
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed", btns[i].dataset.strat===name ? "true" : "false");
+    render();
+  }
+
+  function render(){
+    var p = promptEl.value;
+    if(!p.trim()){
+      verdictEl.innerHTML = '<span class="pill">waiting for a prompt…</span>';
+      rankEl.innerHTML = ""; explainEl.textContent = "";
+      return;
+    }
+    var task = classify(p);
+    var tokens = Math.max(1, Math.floor(p.length/4));
+    var ranked = Object.keys(REG).map(function(name){
+      var r = score(name, task, strat);
+      return {name:name, s:r.s, lat:r.lat, rel:r.rel, q:r.q, tagged:r.tagged};
+    }).sort(function(a,b){ return b.s-a.s; });
+    var max = ranked[0].s;
+    var blocked = secretScan(p);
+    var red = redact(p);
+    var fresh = !/today|price|news|latest|now |current/.test(p.toLowerCase());
+
+    verdictEl.innerHTML =
+      '<span class="pill task">task <b>'+task+'</b></span>' +
+      '<span class="pill">~'+tokens+' tokens</span>' +
+      '<span class="pill">timeout <b>'+TIMEOUT[task]+'s</b></span>' +
+      (blocked
+        ? '<span class="pill" style="border-color:var(--red)"><b style="color:var(--red)">⛔ blocked</b></span>'
+        : '<span class="pill winner">→ <b>'+NAMES[ranked[0].name]+'</b></span>');
+
+    rankEl.innerHTML = ranked.map(function(r,i){
+      return '<div class="rank-row'+(i===0 && !blocked ? " first":"")+'">' +
+        '<span class="name">'+(i===0 && !blocked ? "▸ ":"&nbsp;&nbsp;")+NAMES[r.name]+'</span>' +
+        '<span class="bar"><i style="width:'+Math.max(4, r.s/max*100).toFixed(1)+'%"></i></span>' +
+        '<span class="score">'+r.s.toFixed(3)+'</span></div>';
+    }).join("");
+
+    var w = STRAT[strat], top = ranked[0];
+    var lines = [];
+    if(blocked){
+      lines.push('<span class="bad">⛔ secret detected — prompt NOT sent to any free provider.</span>');
+      lines.push('exit code 3 · the gate holds, no exceptions.');
+    } else {
+      lines.push('<span class="ok">[apex: '+top.name+' task='+task+' strat='+strat+']</span>');
+      lines.push('why: quality '+top.q.toFixed(2)+(top.tagged?' (strength match +0.15)':'')+
+                 ' · latency ~'+top.lat.toFixed(1)+'s · reliability '+(top.rel*100).toFixed(0)+'%');
+      lines.push('weights: quality '+w[0]+' · cost '+w[1]+' · speed '+w[2]+' · reliability '+w[3]);
+      lines.push('template: “'+TEMPLATE[task]+'”');
+      if(red.found.length) lines.push('<span class="warn">masked before sending:</span> '+esc(red.text));
+      lines.push(fresh ? 'cache: checked first (7-day memory) · 1 call max, retry only on failure'
+                       : '<span class="warn">fresh topic — cache bypassed, always a live call</span>');
+    }
+    explainEl.innerHTML = lines.join("\n");
+  }
+  promptEl.addEventListener("input", render);
+  render();
+
+  /* ---- fleet cards ---- */
+  var fleetEl = document.getElementById("fleet");
+  Object.keys(REG).sort(function(a,b){ return REG[b].ok-REG[a].ok; }).forEach(function(name){
+    var r = REG[name], tot = r.ok + r.fail;
+    var avg = r.ewma !== undefined ? r.ewma.toFixed(1)+"s" : (tot ? (r.sec/tot).toFixed(1)+"s" : "—");
+    var card = document.createElement("article");
+    card.className = "prov" + (name==="groq" ? " top" : "");
+    card.innerHTML =
+      '<div class="prov-head"><h3>'+NAMES[name]+'</h3>' +
+      '<span class="calls">'+(tot ? '<b>'+r.ok+'</b> ok · '+r.fail+' fail' : 'no calls yet')+'</span></div>' +
+      '<div class="qbar"><span>quality</span><span class="bar"><i style="width:'+(r.q*10)+'%"></i></span><span>'+r.q+'/10</span></div>' +
+      '<dl><dt>context</dt><dd>'+(r.ctx>=1000 ? (r.ctx/1000)+"M" : r.ctx+"k")+' tokens</dd>' +
+      '<dt>avg latency</dt><dd>'+avg+'</dd>' +
+      '<dt>daily cap</dt><dd>'+r.cap+' calls</dd>' +
+      '<dt>capabilities</dt><dd>'+(r.caps.length ? r.caps.join(" · ") : "chat")+'</dd></dl>' +
+      '<div class="tags">'+r.tags.map(function(t){return "<span>"+t+"</span>";}).join("")+'</div>' +
+      (tot===0 ? '<p class="untried">untried — +0.05 exploration bonus</p>' : '');
+    fleetEl.appendChild(card);
+  });
+
+  /* ---- strategy cards ---- */
+  var stratsEl = document.getElementById("strats");
+  var labels = ["quality","cost","speed","reliability"];
+  Object.keys(STRAT).forEach(function(name){
+    var w = STRAT[name];
+    var card = document.createElement("button");
+    card.className = "strat-card"; card.type = "button";
+    card.innerHTML = "<h3>"+name+"</h3><p>"+STRAT_DESC[name]+"</p>" +
+      w.map(function(v,i){
+        return '<span class="wrow"><span>'+labels[i]+'</span><span class="bar"><i style="width:'+(v*100)+'%"></i></span><span class="v">'+v.toFixed(2)+'</span></span>';
+      }).join("") +
+      '<span class="try">load into the brain ↑</span>';
+    card.addEventListener("click", function(){
+      setStrat(name);
+      document.getElementById("playground").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+    stratsEl.appendChild(card);
+  });
+
+  /* ---- commands ---- */
+  var cmds = [
+    ['python3 ~/workspace/ai-router/apex.py <span class="s">"your prompt"</span>', 'python3 ~/workspace/ai-router/apex.py "your prompt"'],
+    ['python3 ~/workspace/ai-router/apex.py --explain --strategy fast <span class="s">"translate this"</span>', 'python3 ~/workspace/ai-router/apex.py --explain --strategy fast "translate this"'],
+    ['python3 ~/workspace/ai-router/apex.py --need vision <span class="s">"describe this image"</span>', 'python3 ~/workspace/ai-router/apex.py --need vision "describe this image"'],
+    ['python3 ~/workspace/ai-router/apex.py --schema name,price <span class="s">"extract the product"</span>', 'python3 ~/workspace/ai-router/apex.py --schema name,price "extract the product"'],
+    ['python3 ~/workspace/ai-router/apex.py <span class="c">--stats</span>   <span class="c"># cache hits, p95, failures</span>', 'python3 ~/workspace/ai-router/apex.py --stats'],
+    ['python3 ~/workspace/ai-router/apex.py <span class="c">--doctor</span>  <span class="c"># verify every provider</span>', 'python3 ~/workspace/ai-router/apex.py --doctor'],
+    ['python3 ~/workspace/ai-router/apex.py <span class="c">--feedback good</span>', 'python3 ~/workspace/ai-router/apex.py --feedback good']
+  ];
+  var termEl = document.getElementById("term");
+  cmds.forEach(function(pair){
+    var row = document.createElement("div");
+    row.className = "cmd";
+    row.innerHTML = "<code>$ "+pair[0]+'</code><button class="copy" type="button">copy</button>';
+    var btn = row.querySelector(".copy");
+    btn.addEventListener("click", function(){
+      function done(){ btn.textContent = "copied ✓"; setTimeout(function(){ btn.textContent = "copy"; }, 1600); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pair[1]).then(done, done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = pair[1]; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    });
+    termEl.appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>
